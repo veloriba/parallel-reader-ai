@@ -1,0 +1,17 @@
+[project]
+name = "parallel-reading-ai"
+version = "0.1.0"
+description = "AI-powered parallel reading application for language learners with interactive phrase alignment."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.136.1",
+    "httpx>=0.28.1",
+    "jinja2>=3.1.6",
+    "openai>=2.32.0",
+    "anthropic>=0.25.0",
+    "uvicorn>=0.46.0",
+]
+
+[project.urls]
+Repository = "https://github.com/Veloriba/parallel-reader-ai"

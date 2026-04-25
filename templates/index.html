@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parallel Reading AI | Learn Languages</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="https://fav.farm/📖" />
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="header-controls">
+                <button id="history-btn" class="history-btn" title="Reading History">📜</button>
+                <button id="theme-toggle" class="theme-toggle" title="Toggle Theme">🌓</button>
+                <button id="settings-btn" class="settings-btn" title="API Settings">⚙️</button>
+            </div>
+            <h1>Parallel Reader AI</h1>
+            <p>Smart parallel reading assistant for language learners</p>
+        </header>
+
+        <section class="input-section">
+            <textarea id="text-input" placeholder="Enter text in any language here..."></textarea>
+            <div class="button-group">
+                <div class="control-item">
+                    <label>Provider</label>
+                    <select id="provider-select" class="lang-select">
+                        <option value="lmstudio">LM Studio</option>
+                        <option value="ollama">Ollama</option>
+                        <option value="openai">OpenAI</option>
+                        <option value="anthropic">Anthropic</option>
+                        <option value="abacus">Abacus.ai</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label>Model</label>
+                    <select id="model-select" class="lang-select">
+                        <option value="">Loading...</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label>Source</label>
+                    <select id="source-lang-select" class="lang-select">
+                        <option value="Auto-detect">Auto-detect</option>
+                        <option value="English">English</option>
+                        <option value="German">German</option>
+                        <option value="Russian">Russian</option>
+                        <option value="French">French</option>
+                        <option value="Spanish">Spanish</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label>Target</label>
+                    <select id="lang-select" class="lang-select">
+                        <option value="Russian">Russian</option>
+                        <option value="German">German</option>
+                        <option value="English">English</option>
+                        <option value="French">French</option>
+                        <option value="Spanish">Spanish</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label>Temperature: <span id="temp-val">0.3</span></label>
+                    <input type="range" id="temp-slider" min="0" max="1" step="0.1" value="0.3" class="slider">
+                </div>
+                <div class="button-group-row">
+                    <button id="new-translation-btn" class="btn-secondary">New Translation</button>
+                    <button id="translate-btn" class="btn-primary">
+                        <span>Translate & Align</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div id="loader" class="loader">
+            <div class="spinner"></div>
+        </div>
+
+        <main id="reading-area" class="reading-view" style="display: none;">
+            <div class="column">
+                <div class="column-header">Original Text</div>
+                <div id="original-col"></div>
+            </div>
+            <div class="column">
+                <div class="column-header">Translation (Russian)</div>
+                <div id="translation-col"></div>
+            </div>
+        </main>
+
+        <section id="vocabulary-section" class="vocabulary-section" style="display: none;">
+            <div class="vocab-header">
+                <h2>Vocabulary Notes</h2>
+                <button id="clear-vocab" class="btn-secondary">Clear All</button>
+            </div>
+            <div id="vocab-list" class="vocab-list">
+                <!-- Notes will appear here -->
+            </div>
+
+            <div class="statistics-block">
+                <h3>Document Statistics</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">Translation Cost</span>
+                        <span id="translation-cost" class="stat-value">$0.0000</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Highlight Cost (Total)</span>
+                        <span id="highlight-cost" class="stat-value">$0.0000</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Total Tokens (I/O)</span>
+                        <span id="token-usage" class="stat-value">0 / 0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="app-footer">
+            <p>&copy; 2026 Parallel Reader AI.</p>
+            <div class="footer-links">
+                <a href="https://github.com/sponsors/veloriba" target="_blank" class="footer-link">GitHub Sponsors</a>
+                <a href="https://www.buymeacoffee.com/veloriba" target="_blank" class="footer-link">Buy Me a Coffee</a>
+            </div>
+            <div class="footer-privacy-badge">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                100% Local Storage
+            </div>
+        </footer>
+    </div>
+
+    <!-- History Modal -->
+    <div id="history-modal" class="modal-overlay">
+        <div class="modal-content history-content">
+            <div class="modal-header">
+                <h2>Reading History</h2>
+                <div class="header-actions">
+                    <button id="delete-all-history" class="btn-danger">Delete All</button>
+                    <button id="close-history" class="close-btn">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div id="history-list" class="history-list">
+                    <!-- History items will appear here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>API Settings</h2>
+                <button id="close-settings" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="privacy-note">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <span><strong>Privacy Note:</strong> Your API keys are saved only in your browser. If you use external providers (OpenAI/Anthropic), your text is sent to them for translation. Use LM Studio/Ollama for 100% local privacy.</span>
+                </div>
+                <div class="setting-group">
+                    <label>OpenAI API Key</label>
+                    <input type="password" id="openai-key" placeholder="sk-...">
+                </div>
+                <div class="setting-group">
+                    <label>Anthropic API Key</label>
+                    <input type="password" id="anthropic-key" placeholder="sk-ant-...">
+                </div>
+                <div class="setting-group">
+                    <label>Abacus.ai API Key</label>
+                    <input type="password" id="abacus-key" placeholder="API Key">
+                </div>
+                <hr>
+                <div class="setting-group">
+                    <label>LM Studio Base URL</label>
+                    <input type="text" id="lmstudio-url" placeholder="http://127.0.0.1:1234/v1">
+                </div>
+                <div class="setting-group">
+                    <label>Ollama Base URL</label>
+                    <input type="text" id="ollama-url" placeholder="http://127.0.0.1:11434/v1">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="save-settings-btn" class="btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
